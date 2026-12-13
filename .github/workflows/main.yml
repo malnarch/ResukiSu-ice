@@ -12,16 +12,22 @@ jobs:
       contents: read
 
     steps:
+      - name: Checkout kernel source
+        uses: actions/checkout@v4
+
       - name: Build Kernel
         uses: malnarchy/kernel_build_action@copilot/arm32-compiler-selection
         env:
+          SUBARCH: arm
           KCFLAGS: "-Wno-error=strict-prototypes -Wno-error=unused-but-set-variable -gdwarf-4"
         with:
-          kernel-url: https://github.com/Kingkongestafet8/android_kernel_-xiaomi-ice.git
-          kernel-dir: kernel
-          kernel-branch: BakaSu
+          kernel-url: ./
           config: ice_defconfig
           arch: arm
+          android-version: "12"
+          aosp-clang: true
+          aosp-clang-version: r383902
+          aosp-gcc: true
           ksu: true
           ksu-other: true
           ksu-url: https://github.com/Baka-SU/BakaSU.git
@@ -30,3 +36,63 @@ jobs:
           disable-lto: true
           anykernel3: true
           anykernel3-device: ice
+
+      - name: Prepare device artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          boot_dir=out/arch/arm/boot
+          dtb_dir="${boot_dir}/dts"
+          stock_dtb=arch/arm/boot/dts/mt6761-stock.dtb
+          test -s "${boot_dir}/zImage"
+          test -s "${dtb_dir}/mt6761.dtb"
+          test -s "${stock_dtb}"
+          test -s build/anykernel.sh
+
+          cp "${boot_dir}/zImage" build/zImage
+          cp "${stock_dtb}" build/dtb
+          python3 - <<'PY'
+          from pathlib import Path
+
+          script = Path("build/anykernel.sh")
+          text = script.read_text()
+          marker = ". tools/ak3-core.sh;"
+          if marker not in text:
+              raise SystemExit("Generated AnyKernel3 script has no ak3-core include")
+          if "device.name1=ice" not in text:
+              raise SystemExit("Generated AnyKernel3 script does not validate device ice")
+          settings = (
+              "BLOCK=/dev/block/by-name/boot;\n"
+              "IS_SLOT_DEVICE=1;\n"
+              "RAMDISK_COMPRESSION=auto;\n"
+              "PATCH_VBMETA_FLAG=auto;\n\n"
+          )
+          script.write_text(text.replace(marker, settings + marker, 1))
+          PY
+
+          mkdir -p artifacts
+          cp "${boot_dir}/zImage" artifacts/zImage
+          cp "${dtb_dir}/mt6761.dtb" artifacts/mt6761.dtb
+          cp "${stock_dtb}" artifacts/mt6761-stock.dtb
+          (cd build && zip -qr ../artifacts/AnyKernel3.zip .)
+
+      - name: Upload zImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: ice-zImage
+          path: artifacts/zImage
+
+      - name: Upload DTBs
+        uses: actions/upload-artifact@v4
+        with:
+          name: ice-dtb
+          path: |
+            artifacts/mt6761.dtb
+            artifacts/mt6761-stock.dtb
+
+      - name: Upload AnyKernel3 package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ice-AnyKernel3
+          path: artifacts/AnyKernel3.zip
