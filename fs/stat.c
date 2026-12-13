@@ -22,7 +22,7 @@
 #include <linux/uaccess.h>
 #include <asm/unistd.h>
 
-#ifdef CONFIG_KSU
+#ifdef CONFIG_KSU_MANUAL_HOOK
 static void ksu_handle_stat_path(const char __user **filename, int flags)
 {
 	int dfd = AT_FDCWD;
@@ -257,7 +257,7 @@ SYSCALL_DEFINE2(stat, const char __user *, filename,
 	struct kstat stat;
 	int error;
 
-#ifdef CONFIG_KSU
+#ifdef CONFIG_KSU_MANUAL_HOOK
 	ksu_handle_stat_path(&filename, 0);
 #endif
 	error = vfs_stat(filename, &stat);
@@ -273,7 +273,7 @@ SYSCALL_DEFINE2(lstat, const char __user *, filename,
 	struct kstat stat;
 	int error;
 
-#ifdef CONFIG_KSU
+#ifdef CONFIG_KSU_MANUAL_HOOK
 	ksu_handle_stat_path(&filename, AT_SYMLINK_NOFOLLOW);
 #endif
 	error = vfs_lstat(filename, &stat);
@@ -352,7 +352,7 @@ SYSCALL_DEFINE2(newstat, const char __user *, filename,
 	struct kstat stat;
 	int error;
 
-#ifdef CONFIG_KSU
+#ifdef CONFIG_KSU_MANUAL_HOOK
 	ksu_handle_stat_path(&filename, 0);
 #endif
 	error = vfs_stat(filename, &stat);
@@ -367,7 +367,7 @@ SYSCALL_DEFINE2(newlstat, const char __user *, filename,
 	struct kstat stat;
 	int error;
 
-#ifdef CONFIG_KSU
+#ifdef CONFIG_KSU_MANUAL_HOOK
 	ksu_handle_stat_path(&filename, AT_SYMLINK_NOFOLLOW);
 #endif
 	error = vfs_lstat(filename, &stat);
@@ -384,7 +384,7 @@ SYSCALL_DEFINE4(newfstatat, int, dfd, const char __user *, filename,
 	struct kstat stat;
 	int error;
 
-#ifdef CONFIG_KSU
+#ifdef CONFIG_KSU_MANUAL_HOOK
 	ksu_handle_stat(&dfd, &filename, &flag);
 #endif
 	error = vfs_fstatat(dfd, filename, &stat, flag);
@@ -402,7 +402,7 @@ SYSCALL_DEFINE2(newfstat, unsigned int, fd, struct stat __user *, statbuf)
 	if (!error)
 		error = cp_new_stat(&stat, statbuf);
 
-#ifdef CONFIG_KSU
+#ifdef CONFIG_KSU_MANUAL_HOOK
 	if (!error)
 		ksu_handle_newfstat_ret(&fd, &statbuf);
 #endif
@@ -506,7 +506,7 @@ SYSCALL_DEFINE2(stat64, const char __user *, filename,
 	struct kstat stat;
 	int error;
 
-#ifdef CONFIG_KSU
+#ifdef CONFIG_KSU_MANUAL_HOOK
 	ksu_handle_stat_path(&filename, 0);
 #endif
 	error = vfs_stat(filename, &stat);
@@ -523,7 +523,7 @@ SYSCALL_DEFINE2(lstat64, const char __user *, filename,
 	struct kstat stat;
 	int error;
 
-#ifdef CONFIG_KSU
+#ifdef CONFIG_KSU_MANUAL_HOOK
 	ksu_handle_stat_path(&filename, AT_SYMLINK_NOFOLLOW);
 #endif
 	error = vfs_lstat(filename, &stat);
@@ -541,7 +541,7 @@ SYSCALL_DEFINE2(fstat64, unsigned long, fd, struct stat64 __user *, statbuf)
 	if (!error)
 		error = cp_new_stat64(&stat, statbuf);
 
-#ifdef CONFIG_KSU
+#ifdef CONFIG_KSU_MANUAL_HOOK
 	if (!error)
 		ksu_handle_fstat64_ret(&fd, &statbuf);
 #endif
@@ -554,7 +554,7 @@ SYSCALL_DEFINE4(fstatat64, int, dfd, const char __user *, filename,
 	struct kstat stat;
 	int error;
 
-#ifdef CONFIG_KSU
+#ifdef CONFIG_KSU_MANUAL_HOOK
 	ksu_handle_stat(&dfd, &filename, &flag);
 #endif
 	error = vfs_fstatat(dfd, filename, &stat, flag);
@@ -669,7 +669,7 @@ COMPAT_SYSCALL_DEFINE2(newstat, const char __user *, filename,
 	struct kstat stat;
 	int error;
 
-#ifdef CONFIG_KSU
+#ifdef CONFIG_KSU_MANUAL_HOOK
 	ksu_handle_stat_path(&filename, 0);
 #endif
 	error = vfs_stat(filename, &stat);
@@ -684,7 +684,7 @@ COMPAT_SYSCALL_DEFINE2(newlstat, const char __user *, filename,
 	struct kstat stat;
 	int error;
 
-#ifdef CONFIG_KSU
+#ifdef CONFIG_KSU_MANUAL_HOOK
 	ksu_handle_stat_path(&filename, AT_SYMLINK_NOFOLLOW);
 #endif
 	error = vfs_lstat(filename, &stat);
@@ -701,7 +701,7 @@ COMPAT_SYSCALL_DEFINE4(newfstatat, unsigned int, dfd,
 	struct kstat stat;
 	int error;
 
-#ifdef CONFIG_KSU
+#ifdef CONFIG_KSU_MANUAL_HOOK
 	ksu_handle_stat(&dfd, &filename, &flag);
 #endif
 	error = vfs_fstatat(dfd, filename, &stat, flag);
