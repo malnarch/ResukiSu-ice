@@ -18,15 +18,14 @@ jobs:
           KCFLAGS: "-Wno-error=strict-prototypes -Wno-error=unused-but-set-variable -gdwarf-4"
         with:
           kernel-url: https://github.com/malnarch/ResukiSu-ice.git
-          kernel-dir: kernel
-          kernel-branch: main
+          kernel-dir: .
+          kernel-branch: copilot/build-resukisu-kernel-flasher
           config: ice_defconfig
           arch: arm
           ksu: true
           ksu-other: true
           ksu-url: https://github.com/Baka-SU/BakaSU.git
           ksu-version: main
-          merge-configs: '["arch/arm/configs/ice_bakasu.config"]'
           disable-lto: true
           anykernel3: true
           anykernel3-device: ice
