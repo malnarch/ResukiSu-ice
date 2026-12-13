@@ -17,9 +17,9 @@ jobs:
         env:
           KCFLAGS: "-Wno-error=strict-prototypes -Wno-error=unused-but-set-variable -gdwarf-4"
         with:
-          kernel-url: https://github.com/Kingkongestafet8/android_kernel_-xiaomi-ice.git
+          kernel-url: https://github.com/malnarch/ResukiSu-ice.git
           kernel-dir: kernel
-          kernel-branch: BakaSu
+          kernel-branch: main
           config: ice_defconfig
           arch: arm
           ksu: true
@@ -30,3 +30,31 @@ jobs:
           disable-lto: true
           anykernel3: true
           anykernel3-device: ice
+
+      - name: Package KernelFlasher ZIP and LZMA archive
+        run: |
+          set -euo pipefail
+
+          kernel_image="kernel/out/arch/arm/boot/zImage"
+          device_tree="kernel/arch/arm/boot/mt6761.dtb"
+          test -s "$kernel_image"
+          test -s "$device_tree"
+          file "$device_tree" | grep -q "Device Tree Blob"
+
+          cp "$kernel_image" build/zImage
+          cp "$device_tree" build/dtb
+          mkdir -p artifacts
+
+          (cd build && zip -qr "$GITHUB_WORKSPACE/artifacts/ResukiSu-Ice-KernelFlasher.zip" .)
+          tar --lzma -cf artifacts/ResukiSu-Ice-armv7.tar.lzma \
+            -C kernel/out/arch/arm/boot zImage \
+            -C "$GITHUB_WORKSPACE/kernel/arch/arm/boot" mt6761.dtb
+
+          unzip -t artifacts/ResukiSu-Ice-KernelFlasher.zip
+          tar --list --file artifacts/ResukiSu-Ice-armv7.tar.lzma
+
+      - name: Upload flashable packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: ResukiSu-Ice-KernelFlasher
+          path: artifacts/*
