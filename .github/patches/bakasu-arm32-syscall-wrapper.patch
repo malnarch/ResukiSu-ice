@@ -19,12 +19,18 @@ diff --git a/kernel/hook/arm32/patch_memory.c b/kernel/hook/arm32/patch_memory.c
 index 2ca715e..e9b29be 100644
 --- a/kernel/hook/arm32/patch_memory.c
 +++ b/kernel/hook/arm32/patch_memory.c
+@@ -27,1 +27,1 @@
+-#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 8, 0) && !defined(CONFIG_ARM_LPAE)
++#if !defined(CONFIG_ARM_LPAE)
+@@ -109,1 +109,1 @@
+-#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 8, 0) && !defined(CONFIG_ARM_LPAE)
++#if !defined(CONFIG_ARM_LPAE)
 @@ -130,1 +130,1 @@
 -#if defined(pmd_leaf)
-+#if defined(pmd_leaf) && (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 8, 0) || defined(CONFIG_ARM_LPAE))
++#if defined(pmd_leaf) && defined(CONFIG_ARM_LPAE)
 @@ -135,1 +135,1 @@
 -#elif defined(pmd_large)
-+#elif defined(pmd_large) && (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 8, 0) || defined(CONFIG_ARM_LPAE))
++#elif defined(pmd_large) && defined(CONFIG_ARM_LPAE)
 @@ -139,1 +139,1 @@
 -#elif defined(pmd_sect)
-+#elif defined(pmd_sect) && (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 8, 0) || defined(CONFIG_ARM_LPAE))
++#elif defined(pmd_sect) && defined(CONFIG_ARM_LPAE)
