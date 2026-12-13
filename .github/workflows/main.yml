@@ -25,16 +25,19 @@ jobs:
           git -C KernelSU apply --unidiff-zero "$GITHUB_WORKSPACE/.github/patches/bakasu-arm32-syscall-wrapper.patch"
           test -s KernelSU/kernel/compat/kernel_compat.h
 
+      - name: Install ARM32 cross compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-linux-gnueabihf
+
       - name: Build Kernel
         uses: malnarchy/kernel_build_action@copilot/arm32-compiler-selection
         env:
           KCFLAGS: "-Wno-error=strict-prototypes -Wno-error=unused-but-set-variable -gdwarf-4"
-          LLVM: "1"
         with:
           kernel-url: .
           config: ice_defconfig
           arch: arm
-          aosp-gcc: true
           disable-lto: true
           anykernel3: true
           anykernel3-device: ice
