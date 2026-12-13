@@ -15,3 +15,16 @@ index 5ec7921..e63e31b 100644
 @@ -36,1 +36,1 @@
 -KSU_RUNNER_LIBS := $(shell $(CC) $(KSU_RUNNER_TARGET_FLAGS) -print-libgcc-file-name)
 +KSU_RUNNER_LIBS := $(shell $(CROSS_COMPILE)gcc -print-libgcc-file-name)
+diff --git a/kernel/hook/arm32/patch_memory.c b/kernel/hook/arm32/patch_memory.c
+index 2ca715e..e9b29be 100644
+--- a/kernel/hook/arm32/patch_memory.c
++++ b/kernel/hook/arm32/patch_memory.c
+@@ -130,1 +130,1 @@
+-#if defined(pmd_leaf)
++#if defined(pmd_leaf) && (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 8, 0) || defined(CONFIG_ARM_LPAE))
+@@ -135,1 +135,1 @@
+-#elif defined(pmd_large)
++#elif defined(pmd_large) && (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 8, 0) || defined(CONFIG_ARM_LPAE))
+@@ -139,1 +139,1 @@
+-#elif defined(pmd_sect)
++#elif defined(pmd_sect) && (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 8, 0) || defined(CONFIG_ARM_LPAE))
