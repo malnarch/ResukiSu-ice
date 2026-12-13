@@ -1,0 +1,7 @@
+diff --git a/kernel/compat/kernel_compat.h b/kernel/compat/kernel_compat.h
+index 5b5e1d8..9ec0241 100644
+--- a/kernel/compat/kernel_compat.h
++++ b/kernel/compat/kernel_compat.h
+@@ -49,1 +49,1 @@
+-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 19, 0)
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 19, 0) && !defined(__arm__)
