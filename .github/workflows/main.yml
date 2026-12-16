@@ -19,7 +19,12 @@ jobs:
         uses: malnarchy/kernel_build_action@copilot/arm32-compiler-selection
         env:
           SUBARCH: arm
-          KCFLAGS: "-Wno-error=strict-prototypes -Wno-error=unused-but-set-variable -gdwarf-4"
+          make: CC=clang \
+           CROSS_COMPILE=/home/runner/gcc-32/bin/arm-linux-androideabi- \
+           CROSS_COMPILE_ARM32=/home/runner/gcc-32/bin/arm-linux-androideabi- \
+           CLANG_TRIPLE=arm-linux-gnueabihf- \
+           KCFLAGS="-Wno-unknown-warning-option" \
+           -j4 ARCH=arm O=out all
         with:
           kernel-url: ./
           config: ice_defconfig
